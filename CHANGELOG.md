@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.1.1] - 2026-12-07
+
+### Changed
+
+- Upgraded `tar` from 7 to 8. `--layerOwner` was adapted to tar 8's entry API, and it still sets uid/gid and pins timestamps for reproducible builds.
+- Dependency updates (`cross-spawn`, `brace-expansion`, `js-yaml`, `@humanfs/node`).
+
 ## [4.1.0] - 2026-07-21
 
 ### Added
