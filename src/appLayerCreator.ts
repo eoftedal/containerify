@@ -22,8 +22,8 @@ function createOnWriteEntry(options: Options) {
 	const parts = options.layerOwner.split(":");
 	const gid = parseInt(parts[0], 10);
 	const uid = parseInt(parts[1], 10);
-	// node-tar builds the entry header from `entry.stat` (onWriteEntry runs before
-	// entry.header exists), so we mutate the stat here. With layerOwner set the
+	// node-tar builds the entry header from the entry fields (onWriteEntry runs
+	// before entry.header exists), so we mutate them here. With layerOwner set the
 	// archive is non-portable, which means atime/ctime get written (into a PAX
 	// header) from the file's real - and therefore non-deterministic - stat. Pin
 	// atime/ctime/mtime so builds stay reproducible, while honoring the timestamp
@@ -32,26 +32,23 @@ function createOnWriteEntry(options: Options) {
 	const stamp = options.setTimeStamp ? new Date(options.setTimeStamp) : undefined;
 	const forceEpoch = !options.setTimeStamp && !options.preserveTimeStamp;
 	return (entry: WriteEntry) => {
-		if (!entry.stat) return;
-		entry.stat.uid = uid;
-		entry.stat.gid = gid;
-		entry.myuser = ""; // force an empty uname regardless of the building user
+		entry.uid = uid;
+		entry.gid = gid;
+		entry.uname = ""; // force an empty uname regardless of the building user
 		if (forceEpoch) {
 			const epoch = new Date(0);
 			entry.mtime = epoch;
-			entry.stat.mtime = epoch;
-			entry.stat.atime = epoch;
-			entry.stat.ctime = epoch;
+			entry.atime = epoch;
+			entry.ctime = epoch;
 		} else if (stamp) {
 			entry.mtime = stamp;
-			entry.stat.mtime = stamp;
-			entry.stat.atime = stamp;
-			entry.stat.ctime = stamp;
+			entry.atime = stamp;
+			entry.ctime = stamp;
 		} else {
 			// --preserveTimeStamp: keep the original mtime, but pin atime/ctime to it
 			// so the (non-portable) archive stays reproducible.
-			entry.stat.atime = entry.stat.mtime;
-			entry.stat.ctime = entry.stat.mtime;
+			entry.atime = entry.mtime;
+			entry.ctime = entry.mtime;
 		}
 	};
 }
